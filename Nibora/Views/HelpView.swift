@@ -135,7 +135,7 @@ struct HelpView: View {
 
     - **General** — vault location (and switching between every vault you've opened), window title, sort order (with an ascending/descending option for the date-based modes), and a one-click "Export Vault as Zip…" backup of everything.
     - **Entries** — a reminder notification for days you haven't written yet (Journal only), and optional named entry templates (with a `{{weekday}}` placeholder — with more than one, New Entry becomes a menu to pick from, in a Journal vault).
-    - **Editor** — font/size, the timestamp hotkey (optionally with the current temperature for a zip code you enter — Journal only), how large a clicked photo's preview popup appears, and Read Aloud's voice/rate/pitch (with a live preview button).
+    - **Editor** — font/size, the timestamp hotkey (optionally with the current conditions and temperature for a zip code you enter — Journal only), how large a clicked photo's preview popup appears, and Read Aloud's voice/rate/pitch (with a live preview button).
     - **Appearance** — a Display picker to override Light/Dark/System for Nibora only, and one-click theme presets.
     - **Colors** — a color picker for every styled markdown element (every color automatically nudges its brightness to stay legible in whichever Light/Dark mode is active), plus the code-block font.
     - **Import** — bring in Markdown files from another app, and scan for orphaned attachment images no entry references anymore (mainly catches leftovers from a deleted entry or files edited outside the app — removing an image from an entry's text already cleans up its file automatically).

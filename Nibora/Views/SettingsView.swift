@@ -279,7 +279,7 @@ private struct EditorSettingsTab: View {
                             weatherService.refreshIfNeeded(zipCode: weatherPreferences.zipCode)
                         }
                     if weatherPreferences.isEnabled {
-                        if let current = weatherService.currentTemperatureText {
+                        if let current = weatherService.currentWeatherText {
                             LabeledContent("Current", value: current)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
@@ -289,7 +289,7 @@ private struct EditorSettingsTab: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    Text("e.g. \"1054 - 74F \". Looked up from the zip code via a free weather API (no account needed) — kept fresh in the background so the hotkey itself never has to wait on a network call.")
+                    Text("e.g. \"1054 - ☀️ 74F - \". Looked up from the zip code via a free weather API (no account needed) — kept fresh in the background so the hotkey itself never has to wait on a network call.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

@@ -17,6 +17,18 @@ import CoreLocation
 @Observable
 final class WeatherService {
     private(set) var currentTemperatureText: String?
+    private(set) var currentConditionEmoji: String?
+
+    /// What the timestamp hotkey and Settings' "Current" display actually
+    /// show — the condition emoji and temperature together, or just the
+    /// temperature if the condition code wasn't decodable for some reason
+    /// (the two are always fetched together, so this is mostly a defensive
+    /// fallback rather than something expected to occur in practice).
+    var currentWeatherText: String? {
+        guard let currentTemperatureText else { return nil }
+        guard let currentConditionEmoji else { return currentTemperatureText }
+        return "\(currentConditionEmoji) \(currentTemperatureText)"
+    }
 
     private var lastFetchedZipCode: String?
     private var lastFetchedAt: Date?
@@ -28,6 +40,7 @@ final class WeatherService {
         let trimmed = zipCode.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else {
             currentTemperatureText = nil
+            currentConditionEmoji = nil
             lastFetchedZipCode = nil
             lastFetchedAt = nil
             return
@@ -35,6 +48,7 @@ final class WeatherService {
 
         if trimmed != lastFetchedZipCode {
             currentTemperatureText = nil
+            currentConditionEmoji = nil
         } else if let lastFetchedAt, Date().timeIntervalSince(lastFetchedAt) < freshnessWindow {
             return
         }
@@ -47,13 +61,35 @@ final class WeatherService {
     private func fetch(zipCode: String) async {
         do {
             let coordinate = try await Self.geocode(zipCode: zipCode)
-            let temperature = try await Self.fetchTemperature(latitude: coordinate.latitude, longitude: coordinate.longitude)
-            currentTemperatureText = "\(temperature)F"
+            let conditions = try await Self.fetchConditions(latitude: coordinate.latitude, longitude: coordinate.longitude)
+            currentTemperatureText = "\(conditions.temperature)F"
+            currentConditionEmoji = Self.conditionEmoji(forWMOCode: conditions.weatherCode)
             lastFetchedZipCode = zipCode
             lastFetchedAt = Date()
         } catch {
             // A background refresh failing (offline, bad zip, API hiccup)
             // just leaves whatever was cached before in place.
+        }
+    }
+
+    /// Open-Meteo's `weather_code` is the WMO's standard numeric weather-
+    /// interpretation code — the same small, stable set used across
+    /// basically every weather API, not something specific to this one.
+    /// Collapsed to one representative emoji per the handful of conditions
+    /// that are actually visually distinct; unrecognized codes fall back
+    /// to nil rather than guessing.
+    private static func conditionEmoji(forWMOCode code: Int) -> String? {
+        switch code {
+        case 0: return "☀️"
+        case 1: return "🌤️"
+        case 2: return "⛅"
+        case 3: return "☁️"
+        case 45, 48: return "🌫️"
+        case 51, 53, 55, 56, 57, 80, 81, 82: return "🌦️"
+        case 61, 63, 65, 66, 67: return "🌧️"
+        case 71, 73, 75, 77, 85, 86: return "❄️"
+        case 95, 96, 99: return "⛈️"
+        default: return nil
         }
     }
 
@@ -65,27 +101,29 @@ final class WeatherService {
         return location.coordinate
     }
 
-    private static func fetchTemperature(latitude: Double, longitude: Double) async throws -> Int {
+    private static func fetchConditions(latitude: Double, longitude: Double) async throws -> (temperature: Int, weatherCode: Int) {
         var components = URLComponents(string: "https://api.open-meteo.com/v1/forecast")!
         components.queryItems = [
             URLQueryItem(name: "latitude", value: String(latitude)),
             URLQueryItem(name: "longitude", value: String(longitude)),
-            URLQueryItem(name: "current", value: "temperature_2m"),
+            URLQueryItem(name: "current", value: "temperature_2m,weather_code"),
             URLQueryItem(name: "temperature_unit", value: "fahrenheit")
         ]
         guard let url = components.url else { throw WeatherServiceError.badURL }
 
         let (data, _) = try await URLSession.shared.data(from: url)
         let response = try JSONDecoder().decode(OpenMeteoResponse.self, from: data)
-        return Int(response.current.temperature2m.rounded())
+        return (Int(response.current.temperature2m.rounded()), response.current.weatherCode)
     }
 
     private struct OpenMeteoResponse: Decodable {
         struct Current: Decodable {
             let temperature2m: Double
+            let weatherCode: Int
 
             private enum CodingKeys: String, CodingKey {
                 case temperature2m = "temperature_2m"
+                case weatherCode = "weather_code"
             }
         }
         let current: Current
