@@ -961,8 +961,8 @@ final class DropHandlingTextView: NSTextView {
 
     private func insertTimestamp() {
         let timestamp = Self.timestampFormatter.string(from: Date())
-        if isWeatherEligible, weatherPreferences?.isEnabled == true, let temperature = weatherService?.currentTemperatureText {
-            insertText("\(timestamp) - \(temperature) ", replacementRange: selectedRange())
+        if isWeatherEligible, weatherPreferences?.isEnabled == true, let weatherText = weatherService?.currentWeatherText {
+            insertText("\(timestamp) - \(weatherText) - ", replacementRange: selectedRange())
         } else {
             insertText("\(timestamp) - ", replacementRange: selectedRange())
         }

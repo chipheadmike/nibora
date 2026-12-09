@@ -20,7 +20,7 @@ Nibora currently targets pre-release Apple SDKs, so it will only build and run o
 **Writing**
 - Live-styled markdown: bold, italic, strikethrough, highlight, inline code, headings, blockquotes, horizontal rules, bullet / numbered lists, and task lists with auto-continuation on Return.
 - `[[wikilinks]]` between entries with a backlinks panel and an entry graph, `#tags` with per-tag colors, rename / merge / delete.
-- A configurable timestamp hotkey (`1054 - `), optionally with the current temperature (Journal only).
+- A configurable timestamp hotkey (`1054 - `), optionally with the current conditions and temperature (Journal only).
 - Focus mode, a rendered preview pane, read-aloud, export to PDF, and per-entry version history.
 - Drag or paste photos and videos into an entry. They're saved next to it in an `Attachments` folder and shown as thumbnails below the editor, with a vault-wide gallery.
 
@@ -50,7 +50,7 @@ SwiftData is used only as a fast index over those files. It can be rebuilt at an
 
 - **Local first.** Entries never leave your Mac unless you use an AI feature (below).
 - **AI features are opt-in.** "Ask Nibora" and Journal Digest can use on-device Apple Intelligence (fully local), or your own Claude or ChatGPT API key. With a cloud provider, the relevant journal excerpts are sent to that provider and billed to your account. Nibora ships with no keys.
-- **Weather is opt-in.** If enabled, your zip code is geocoded with Apple's geocoder and the temperature is fetched from the free [Open-Meteo](https://open-meteo.com) API. No account, and no journal content is sent.
+- **Weather is opt-in.** If enabled, your zip code is geocoded with Apple's geocoder and the current conditions and temperature are fetched from the free [Open-Meteo](https://open-meteo.com) API. No account, and no journal content is sent.
 - **The password lock is a privacy screen, not encryption.** Entries remain plain text on disk. The password is stored as a salted SHA-256 hash in the Keychain, which is reasonable for keeping a casual observer out but not a defense against a determined offline attacker. Use FileVault for real at-rest protection.
 - The app is sandboxed with the hardened runtime, and can only access folders you explicitly choose.
 

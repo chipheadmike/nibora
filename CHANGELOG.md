@@ -17,6 +17,7 @@ All notable changes to Nibora will be documented in this file.
 - Attachments no longer clutter the text: dropped or pasted photos and videos are listed in the entry's frontmatter and shown only in the strip below the editor, which now also accepts drops and has a right-click menu (Reveal in Finder, Remove). Older entries' inline `![]()` lines still show there, with a one-click "Move out of text"
 - Video attachments: drag or paste a video into an entry; thumbnails in the entry strip and the vault-wide Attachments gallery, opened in your default player
 - Settings for the photo preview popup size, and a toolbar toggle to show / hide the photo strip
+- The timestamp hotkey's weather now also shows current conditions as an emoji (e.g. "1054 - ☀️ 74F - "), and gets a trailing hyphen to match how most people were annotating it by hand anyway
 
 ### Fixed
 - Unchecking a task list item now clears its strikethrough
