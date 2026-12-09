@@ -5,9 +5,10 @@
 
 import Foundation
 
-/// Optional — appends the current temperature to the timestamp hotkey's
-/// insertion (e.g. "1054 - 74F "). Journal-only, enforced at the call site
-/// (EntryEditorView), not here — this class just holds the two settings.
+/// Optional — appends the current conditions and temperature to the
+/// timestamp hotkey's insertion (e.g. "1054 - ☀️ 74F - "). Journal-only,
+/// enforced at the call site (EntryEditorView), not here — this class just
+/// holds the two settings.
 @Observable
 final class WeatherPreferences {
     var isEnabled: Bool {
