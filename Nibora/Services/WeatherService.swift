@@ -5,15 +5,16 @@
 
 import Foundation
 import CoreLocation
+import MapKit
 
 /// Keeps a cached current temperature fresh in the background so the
 /// timestamp hotkey (which must feel instant) never has to wait on a
 /// network call — it just reads whatever's already cached. No API key
-/// needed: CLGeocoder (a system service, not device-location tracking, so
-/// no location permission prompt) turns the zip code into coordinates, and
-/// Open-Meteo's free public API turns those into a temperature, the same
-/// plain-URLSession-REST pattern already used for the Claude/ChatGPT
-/// providers elsewhere in this app.
+/// needed: MKGeocodingRequest (a system service, not device-location
+/// tracking, so no location permission prompt) turns the zip code into
+/// coordinates, and Open-Meteo's free public API turns those into a
+/// temperature, the same plain-URLSession-REST pattern already used for the
+/// Claude/ChatGPT providers elsewhere in this app.
 @Observable
 final class WeatherService {
     private(set) var currentTemperatureText: String?
@@ -93,12 +94,22 @@ final class WeatherService {
         }
     }
 
+    /// CLGeocoder — used here until now — is deprecated as of macOS 26 in
+    /// favor of MapKit, and on this machine's macOS it doesn't just emit a
+    /// deprecation warning: it actually stopped completing at all (confirmed
+    /// independent of this app's sandbox — a bare, unsandboxed command-line
+    /// script calling CLGeocoder for the same zip code hung identically),
+    /// which is why the timestamp hotkey silently stopped including
+    /// weather. MKGeocodingRequest is Apple's documented replacement and
+    /// resolves the same zip codes correctly on this OS.
     private static func geocode(zipCode: String) async throws -> CLLocationCoordinate2D {
-        let placemarks = try await CLGeocoder().geocodeAddressString(zipCode)
-        guard let location = placemarks.first?.location else {
+        guard let request = MKGeocodingRequest(addressString: zipCode) else {
             throw WeatherServiceError.geocodingFailed
         }
-        return location.coordinate
+        guard let coordinate = try await request.mapItems.first?.location.coordinate else {
+            throw WeatherServiceError.geocodingFailed
+        }
+        return coordinate
     }
 
     private static func fetchConditions(latitude: Double, longitude: Double) async throws -> (temperature: Int, weatherCode: Int) {
